@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>birthday_wish.sh — Dada</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --bg: #0a0a0a;
+  --primary: #33ff00;
+  --secondary: #ffb000;
+  --muted: #1f521f;
+  --dim: #0d2b0d;
+  --error: #ff3333;
+  --text: #33ff00;
+  --text-dim: #1a8a1a;
+  --text-bright: #66ff33;
+  --amber: #ffb000;
+  --amber-dim: #664600;
+  --white: #e0e0e0;
+  --glow: 0 0 5px rgba(51, 255, 0, 0.5);
+  --glow-amber: 0 0 5px rgba(255, 176, 0, 0.5);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+  background: var(--bg);
+  color: var(--primary);
+  overflow-x: hidden;
+  line-height: 1.6;
+  font-size: 14px;
+  position: relative;
+}
+
+/* ─── CRT Scanline Overlay ─── */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.15) 0px,
+    rgba(0, 0, 0, 0.15) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+/* ─── Scrollbar ─── */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--muted); border: 1px solid var(--primary); }
+
+/* ─── Cursor Blink ─── */
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+.cursor {
+  display: inline-block;
+  width: 0.6em;
+  height: 1.1em;
+  background: var(--primary);
+  animation: blink 1s step-end infinite;
+  vertical-align: text-bottom;
+  margin-left: 2px;
+}
+
+.cursor--amber {
+  background: var(--amber);
+}
+
+/* ─── Reveal Animations ─── */
+.reveal {
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.reveal-d1 { transition-delay: 0.1s; }
+.reveal-d2 { transition-delay: 0.2s; }
+.reveal-d3 { transition-delay: 0.3s; }
+.reveal-d4 { transition-delay: 0.4s; }
+.reveal-d5 { transition-delay: 0.5s; }
+
+/* ─── Container ─── */
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+/* ─── Top Bar ─── */
+.top-bar {
+  border-bottom: 1px solid var(--muted);
+  padding: 0.75rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  position: sticky;
+  top: 0;
+  background: var(--bg);
+  z-index: 100;
+}
+
+.top-bar-left {
+  display: flex;
+  gap: 1.5rem;
+  align-items: center;
+}
+
+.top-bar .dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 0;
+  margin-right: 4px;
+}
+.dot--green { background: var(--primary); }
+.dot--amber { background: var(--amber); }
+
+.top-bar-right {
+  color: var(--muted);
+}
+
+/* ─── Hero Section ─── */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 4rem 0;
+  position: relative;
+}
+
+.hero-prompt {
+  color: var(--text-dim);
+  font-size: 0.85rem;
+  margin-bottom: 1rem;
+}
+
+.hero-prompt .path {
+  color: var(--amber);
+}
+
+.ascii-art {
+  color: var(--primary);
+  text-shadow: var(--glow);
+  font-size: clamp(0.35rem, 1.5vw, 0.8rem);
+  line-height: 1.2;
+  white-space: pre;
+  margin-bottom: 2rem;
+  overflow-x: auto;
+}
+
+.hero-title {
+  font-size: clamp(1.5rem, 4vw, 2.5rem);
+  font-weight: 700;
+  color: var(--primary);
+  text-shadow: var(--glow);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.5rem;
+}
+
+.hero-marathi {
+  font-size: clamp(0.9rem, 2vw, 1.1rem);
+  color: var(--amber);
+  text-shadow: var(--glow-amber);
+  font-weight: 400;
+  margin-bottom: 2rem;
+}
+
+.hero-message {
+  color: var(--text-dim);
+  font-size: 0.9rem;
+  max-width: 600px;
+  line-height: 1.8;
+  font-weight: 300;
+}
+
+.hero-message .highlight {
+  color: var(--primary);
+}
+
+.hero-divider {
+  margin: 3rem 0;
+  border: none;
+  border-top: 1px dashed var(--muted);
+}
+
+.scroll-indicator {
+  position: absolute;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--muted);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  text-align: center;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 0.8; }
+}
+
+.scroll-indicator .arrow {
+  display: block;
+  margin-top: 0.5rem;
+  font-size: 0.9rem;
+}
+
+/* ─── Section Headers ─── */
+.section-header {
+  margin-bottom: 2rem;
+  padding-bottom: 0.5rem;
+}
+
+.section-header__bar {
+  color: var(--muted);
+  font-size: 0.8rem;
+  margin-bottom: 0.5rem;
+}
+
+.section-header h2 {
+  font-size: 1.3rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--primary);
+  text-shadow: var(--glow);
+  letter-spacing: 0.08em;
+}
+
+.section-header .tag {
+  color: var(--amber);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+/* ─── Memory Section ─── */
+.memories {
+  padding: 6rem 0;
+}
+
+.memories-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.5rem;
+}
+
+.memory-window {
+  border: 1px solid var(--muted);
+  background: rgba(10, 10, 10, 0.9);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.memory-window:hover {
+  border-color: var(--primary);
+  box-shadow: 0 0 15px rgba(51, 255, 0, 0.08);
+}
+
+.memory-window__titlebar {
+  border-bottom: 1px solid var(--muted);
+  padding: 0.5rem 0.75rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.7rem;
+}
+
+.memory-window__titlebar span:first-child {
+  color: var(--text-dim);
+}
+
+.memory-window__titlebar .status {
+  color: var(--primary);
+}
+
+.memory-window__img {
+  width: 100%;
+  aspect-ratio: 4/3;
+  object-fit: cover;
+  display: block;
+  filter: saturate(0.6) contrast(1.1);
+  transition: filter 0.4s ease;
+}
+
+.memory-window:hover .memory-window__img {
+  filter: saturate(1) contrast(1);
+}
+
+.memory-window__footer {
+  padding: 0.75rem;
+  border-top: 1px solid var(--muted);
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  line-height: 1.5;
+}
+
+.memory-window__footer .prompt {
+  color: var(--amber);
+}
+
+/* ─── Wide card for 5th image ─── */
+.memory-window--wide {
+  grid-column: 1 / -1;
+  max-width: 440px;
+  justify-self: center;
+}
+
+/* ─── Reasons Section ─── */
+.reasons {
+  padding: 6rem 0;
+}
+
+.reasons-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.reason-card {
+  border: 1px solid var(--muted);
+  padding: 1.25rem;
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  transition: border-color 0.3s ease, background 0.3s ease;
+}
+
+.reason-card:hover {
+  border-color: var(--primary);
+  background: rgba(51, 255, 0, 0.02);
+}
+
+.reason-card__flag {
+  color: var(--amber);
+  font-weight: 700;
+  flex-shrink: 0;
+  text-shadow: var(--glow-amber);
+  font-size: 0.9rem;
+  padding-top: 0.1rem;
+}
+
+.reason-card__content h3 {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--primary);
+  text-shadow: var(--glow);
+  text-transform: uppercase;
+  margin-bottom: 0.4rem;
+  letter-spacing: 0.03em;
+}
+
+.reason-card__content p {
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  font-weight: 300;
+  line-height: 1.7;
+}
+
+/* ─── Progress Bar ─── */
+.progress-section {
+  padding: 3rem 0;
+}
+
+.progress-bar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-size: 0.8rem;
+  margin-bottom: 1rem;
+}
+
+.progress-bar__label {
+  color: var(--text-dim);
+  min-width: 120px;
+  text-align: right;
+}
+
+.progress-bar__track {
+  color: var(--primary);
+  letter-spacing: -1px;
+  font-size: 0.85rem;
+  text-shadow: var(--glow);
+}
+
+.progress-bar__value {
+  color: var(--amber);
+  font-weight: 600;
+}
+
+/* ─── Closing Section ─── */
+.closing {
+  padding: 6rem 0 4rem;
+  text-align: center;
+}
+
+.closing-ascii {
+  color: var(--error);
+  text-shadow: 0 0 8px rgba(255, 51, 51, 0.4);
+  font-size: clamp(0.5rem, 1.8vw, 0.85rem);
+  line-height: 1.15;
+  white-space: pre;
+  margin-bottom: 2rem;
+}
+
+.closing h2 {
+  font-size: clamp(1.2rem, 3.5vw, 2rem);
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--primary);
+  text-shadow: var(--glow);
+  letter-spacing: 0.05em;
+  margin-bottom: 1.5rem;
+}
+
+.closing-message {
+  color: var(--text-dim);
+  font-size: 0.85rem;
+  max-width: 500px;
+  margin: 0 auto 2rem;
+  line-height: 1.8;
+  font-weight: 300;
+}
+
+.closing-from {
+  color: var(--amber);
+  text-shadow: var(--glow-amber);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.closing-status {
+  margin-top: 2rem;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.closing-status .ok {
+  color: var(--primary);
+}
+
+/* ─── Footer ─── */
+footer {
+  border-top: 1px solid var(--muted);
+  padding: 1.5rem;
+  text-align: center;
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+
+footer .heart {
+  color: var(--error);
+  text-shadow: 0 0 4px rgba(255, 51, 51, 0.4);
+}
+
+/* ─── Floating Particles ─── */
+.particles {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.particle {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  background: var(--primary);
+  opacity: 0;
+  animation: float-up linear infinite;
+}
+
+@keyframes float-up {
+  0% { opacity: 0; transform: translateY(0) translateX(0); }
+  10% { opacity: 0.6; }
+  90% { opacity: 0.3; }
+  100% { opacity: 0; transform: translateY(-100vh) translateX(20px); }
+}
+
+/* ─── Typewriter ─── */
+.typewriter {
+  overflow: hidden;
+  white-space: nowrap;
+  border-right: none;
+  width: 0;
+  animation: typing 2s steps(40) 0.5s forwards;
+}
+
+@keyframes typing {
+  from { width: 0; }
+  to { width: 100%; }
+}
+
+/* ─── Section wrapper ─── */
+section {
+  position: relative;
+  z-index: 1;
+}
+
+/* ─── Responsive ─── */
+@media (max-width: 600px) {
+  body { font-size: 13px; }
+
+  .memories-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .memory-window--wide {
+    max-width: 100%;
+  }
+
+  .ascii-art {
+    font-size: clamp(0.25rem, 2.5vw, 0.5rem);
+  }
+
+  .closing-ascii {
+    font-size: clamp(0.35rem, 2.5vw, 0.6rem);
+  }
+
+  .progress-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.3rem;
+  }
+
+  .progress-bar__label {
+    text-align: left;
+    min-width: auto;
+  }
+
+  .hero-title {
+    font-size: 1.3rem;
+  }
+}
+
+@media (min-width: 601px) and (max-width: 900px) {
+  .memories-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- Floating Particles -->
+<div class="particles" id="particles"></div>
+
+<!-- Top Bar -->
+<div class="top-bar">
+  <div class="top-bar-left">
+    <span><span class="dot dot--green"></span> birthday_wish.sh</span>
+    <span>|</span>
+    <span>pid: 2504</span>
+  </div>
+  <div class="top-bar-right">
+    session: dada@home ~ <span class="cursor"></span>
+  </div>
+</div>
+
+<!-- ─── Hero ─── -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-prompt reveal">
+      <span class="path">~/birthday</span> $ ./wish --for dada --with love --from chhota-bhai
+    </div>
+
+    <pre class="ascii-art reveal reveal-d1">
+ _   _    _    ____  ______   __
+| | | |  / \  |  _ \|  _ \ \ / /
+| |_| | / _ \ | |_) | |_) \ V /
+|  _  |/ ___ \|  __/|  __/ | |
+|_| |_/_/ _ \_\_|__ |_|    |_|
+| __ )_ _|  _ \_   _| | | |  _ \    / \__   __
+|  _ \| || |_) || | | |_| | | | |  / _ \ \ / /
+| |_) | ||  _ < | | |  _  | |_| | / ___ \ V /
+|____/___|_| \_\|_| |_| |_|____/ /_/   \_\_/
+    </pre>
+
+    <div class="hero-title reveal reveal-d2">
+      > Happy Birthday, Dada <span class="cursor"></span>
+    </div>
+
+    <div class="hero-marathi reveal reveal-d3">
+      // वाढदिवसाच्या हार्दिक शुभेच्छा, दादा
+    </div>
+
+    <p class="hero-message reveal reveal-d4">
+      <span class="highlight">$</span> echo "6 years older. Infinite times wiser.
+      The guy who hit me growing up and then somehow
+      became the person I <span class="highlight">missed the most</span>
+      when he left for college. Today the whole
+      system runs for you, Dada."
+    </p>
+
+    <hr class="hero-divider reveal reveal-d5">
+
+    <div class="scroll-indicator">
+      scroll
+      <span class="arrow">v</span>
+    </div>
+  </div>
+</section>
+
+<!-- ─── Memories ─── -->
+<section class="memories">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-header__bar">+──────────────────────────────────────────+</div>
+      <h2>~/memories <span class="tag">--sort recent</span></h2>
+      <div class="section-header__bar">+──────────────────────────────────────────+</div>
+    </div>
+
+    <div class="memories-grid">
+      <div class="memory-window reveal reveal-d1">
+        <div class="memory-window__titlebar">
+          <span>[ family_event.jpg ]</span>
+          <span class="status">[OK]</span>
+        </div>
+        <img class="memory-window__img" src="photos/photo-1.jpg" alt="Family together">
+        <div class="memory-window__footer">
+          <span class="prompt">></span> import { love } from "family" // no unresolved deps
+        </div>
+      </div>
+
+      <div class="memory-window reveal reveal-d2">
+        <div class="memory-window__titlebar">
+          <span>[ dada_in_the_wild.jpg ]</span>
+          <span class="status">[OK]</span>
+        </div>
+        <img class="memory-window__img" src="photos/photo-2.jpg" alt="Dada exploring">
+        <div class="memory-window__footer">
+          <span class="prompt">></span> sudo explore --mode chill // rare dada.exe sighting
+        </div>
+      </div>
+
+      <div class="memory-window reveal reveal-d3">
+        <div class="memory-window__titlebar">
+          <span>[ throwback_v0.1.jpg ]</span>
+          <span class="status">[OK]</span>
+        </div>
+        <img class="memory-window__img" src="photos/photo-3.jpg" alt="Childhood memory">
+        <div class="memory-window__footer">
+          <span class="prompt">></span> git log --first-commit // the original repo
+        </div>
+      </div>
+
+      <div class="memory-window reveal reveal-d4">
+        <div class="memory-window__titlebar">
+          <span>[ birthday_OG.jpg ]</span>
+          <span class="status">[OK]</span>
+        </div>
+        <img class="memory-window__img" src="photos/photo-4.jpg" alt="Birthday throwback">
+        <div class="memory-window__footer">
+          <span class="prompt">></span> cake.version = "1.0" // matching shirts era
+        </div>
+      </div>
+
+      <div class="memory-window memory-window--wide reveal reveal-d5">
+        <div class="memory-window__titlebar">
+          <span>[ baba_and_me.jpg ]</span>
+          <span class="status">[OK]</span>
+        </div>
+        <img class="memory-window__img" src="photos/photo-5.jpg" alt="With baba">
+        <div class="memory-window__footer">
+          <span class="prompt">></span> const roots = require("baba") // strongest dependency
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── Reasons ─── -->
+<section class="reasons">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-header__bar">+──────────────────────────────────────────+</div>
+      <h2>cat reasons_youre_amazing.txt</h2>
+      <div class="section-header__bar">+──────────────────────────────────────────+</div>
+    </div>
+
+    <div class="reasons-list">
+      <div class="reason-card reveal reveal-d1">
+        <div class="reason-card__flag">></div>
+        <div class="reason-card__content">
+          <h3>--sponsor "unlimited"</h3>
+          <p>You buy me literally whatever I want. No questions asked.
+          The man is single-handedly funding my Claude subscription
+          and my entire existence. CFO of my life, basically.</p>
+        </div>
+      </div>
+
+      <div class="reason-card reveal reveal-d2">
+        <div class="reason-card__flag">></div>
+        <div class="reason-card__content">
+          <h3>--tough-love true</h3>
+          <p>Yes, you used to hit me growing up. Yes, I deserved it
+          (sometimes). But that same dada also became the person
+          I cried missing when he left for college. 6th grade me
+          didn't sign up for that kind of heartbreak.</p>
+        </div>
+      </div>
+
+      <div class="reason-card reveal reveal-d3">
+        <div class="reason-card__flag">></div>
+        <div class="reason-card__content">
+          <h3>--presence "irreplaceable"</h3>
+          <p>6 years older but never made me feel like I was too
+          young to hang. You were the first person I looked up to
+          and that hasn't changed. Still looking up, just literally
+          less now because I grew taller. Maybe.</p>
+        </div>
+      </div>
+
+      <div class="reason-card reveal reveal-d4">
+        <div class="reason-card__flag">></div>
+        <div class="reason-card__content">
+          <h3>--next-chapter "marriage.exe"</h3>
+          <p>You're getting married in a few days and honestly? The
+          world is getting a lucky addition to this family. I'm proud
+          of you, dada. New repo, same legendary maintainer.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── Progress Bars ─── -->
+<section class="progress-section">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-header__bar">+──────────────────────────────────────────+</div>
+      <h2>system stats <span class="tag">--real-time</span></h2>
+      <div class="section-header__bar">+──────────────────────────────────────────+</div>
+    </div>
+
+    <div class="progress-bar reveal reveal-d1">
+      <span class="progress-bar__label">big bro energy:</span>
+      <span class="progress-bar__track">[||||||||||||||||||||]</span>
+      <span class="progress-bar__value">100%</span>
+    </div>
+    <div class="progress-bar reveal reveal-d2">
+      <span class="progress-bar__label">wallet generosity:</span>
+      <span class="progress-bar__track">[||||||||||||||||||||]</span>
+      <span class="progress-bar__value">100%</span>
+    </div>
+    <div class="progress-bar reveal reveal-d3">
+      <span class="progress-bar__label">marriage hype:</span>
+      <span class="progress-bar__track">[||||||||||||||||||||]</span>
+      <span class="progress-bar__value">MAX</span>
+    </div>
+    <div class="progress-bar reveal reveal-d4">
+      <span class="progress-bar__label">replying texts:</span>
+      <span class="progress-bar__track">[|||.................]</span>
+      <span class="progress-bar__value">15%</span>
+    </div>
+  </div>
+</section>
+
+<!-- ─── Closing ─── -->
+<section class="closing">
+  <div class="container">
+    <pre class="closing-ascii reveal">
+      :::    :::  ::::::::::      :::      :::::::::  :::::::::::
+     :+:    :+:  :+:            :+: :+:    :+:    :+:     :+:
+    +:+    +:+  +:+           +:+   +:+   +:+    +:+     +:+
+   +#++:++#++  +#++:++#     +#++:++#++:  +#++:++#:      +#+
+  +#+    +#+  +#+          +#+     +#+  +#+    +#+     +#+
+ #+#    #+#  #+#          #+#     #+#  #+#    #+#     #+#
+###    ###  ##########   ###     ###  ###    ###     ###
+    </pre>
+
+    <h2 class="reveal reveal-d1">
+      Wishing you the best year ahead
+    </h2>
+
+    <p class="closing-message reveal reveal-d2">
+      Birthday + wedding month? God really pushed both
+      to production at once. May this year compile without
+      errors, may married life be the best feature release
+      ever, and please — never stop funding my subscriptions.
+    </p>
+
+    <p class="closing-from reveal reveal-d3">
+      // with all the love — your chhota bhai
+      <span class="cursor cursor--amber"></span>
+    </p>
+
+    <p class="closing-status reveal reveal-d4">
+      [<span class="ok">OK</span>] wish delivered successfully.
+      exit code: 0 (love) | wedding.countdown = 8 days
+    </p>
+  </div>
+</section>
+
+<footer>
+  <p>$ made with <span class="heart">&lt;3</span> | chmod 777 love.sh | ./deploy --to dada</p>
+</footer>
+
+<script>
+// ─── Scroll Reveal ───
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.12, rootMargin: '0px 0px -30px 0px' });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// ─── Floating Particles ───
+const particleContainer = document.getElementById('particles');
+
+function spawnParticle() {
+  const p = document.createElement('div');
+  p.classList.add('particle');
+  const x = Math.random() * 100;
+  const duration = Math.random() * 10 + 8;
+  const delay = Math.random() * 3;
+  const size = Math.random() > 0.7 ? 3 : 2;
+  const isAmber = Math.random() > 0.85;
+
+  p.style.cssText = `
+    left: ${x}%;
+    bottom: -5px;
+    width: ${size}px;
+    height: ${size}px;
+    background: ${isAmber ? 'var(--amber)' : 'var(--primary)'};
+    animation-duration: ${duration}s;
+    animation-delay: ${delay}s;
+  `;
+
+  particleContainer.appendChild(p);
+  setTimeout(() => p.remove(), (duration + delay) * 1000);
+}
+
+setInterval(spawnParticle, 800);
+for (let i = 0; i < 10; i++) spawnParticle();
+
+// ─── Animated progress bars ───
+function animateProgressBars() {
+  const bars = document.querySelectorAll('.progress-bar__track');
+  bars.forEach(bar => {
+    const full = bar.textContent;
+    bar.textContent = '[....................]';
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          let i = 1;
+          const chars = full.split('');
+          const interval = setInterval(() => {
+            if (i >= chars.length - 1) {
+              bar.textContent = full;
+              clearInterval(interval);
+              return;
+            }
+            const current = [...bar.textContent];
+            current[i] = chars[i];
+            bar.textContent = current.join('');
+            i++;
+          }, 50);
+          obs.disconnect();
+        }
+      });
+    }, { threshold: 0.5 });
+    obs.observe(bar);
+  });
+}
+animateProgressBars();
+
+// ─── Glitch effect on hover for section headers ───
+document.querySelectorAll('.section-header h2').forEach(h2 => {
+  h2.addEventListener('mouseenter', () => {
+    h2.style.transform = `translate(${Math.random() * 2 - 1}px, ${Math.random() * 2 - 1}px)`;
+    setTimeout(() => { h2.style.transform = 'translate(0, 0)'; }, 100);
+  });
+});
+</script>
+</body>
+</html>
